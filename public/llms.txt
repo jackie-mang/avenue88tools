@@ -2,6 +2,13 @@
 
 > Property tools and new-launch guides for Singapore home buyers by Jackie Mang (CEA Reg. No. R008878E), a salesperson with Huttons Asia Pte Ltd. Independent of any developer.
 
+## Executive condominiums (EC)
+
+### Wynwood Grand (Woodlands Drive 17, District 25)
+
+- [Wynwood Grand EC guide: prices, unit types and every stack](https://avenue88tools.com/wynwood-grand/): 430 homes in 14 blocks, 3 to 5 bedrooms, guide prices after early bird discount from $1.478M as of 10 Dec 2026, unit type and layout code for all 54 stacks, common questions answered.
+- [Wynwood Grand 3D model](https://avenue88tools.com/wynwood-grand/model.html): interactive block model with unit type by stack, floor plans, guide prices, block-to-block distances and a sun guide for the 1st of every month.
+
 ## Thomson Reserve (Bright Hill Drive, District 20)
 
 - [Thomson Reserve balance units, prices and stack guide](https://avenue88tools.com/thomson-reserve/): 119 of 1,268 homes left as of 15 Nov 2026, indicative prices by stack and floor, facing and sun, common questions answered.
