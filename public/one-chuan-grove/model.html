@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en" data-ui="2" data-skin="green" data-agent-page="model">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>One Chuan Grove 3D model: stacks, unit types, facilities and sun guide</title>
+<meta name="description" content="Interactive 3D model of One Chuan Grove off Lorong Chuan: 1,056 homes in 5 blocks, unit type by stack, facilities, building distances and a sun guide for the 1st of every month. By Jackie Mang, CEA R008878E, Huttons.">
+<link rel="canonical" href="https://avenue88tools.com/one-chuan-grove/model.html">
+<meta property="og:title" content="One Chuan Grove 3D model">
+<meta property="og:image" content="https://avenue88tools.com/one-chuan-grove/hero.jpg">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..700&display=swap">
+<link rel="stylesheet" href="/engine/model.css?v=a29c354ae9">
+</head>
+<body>
+<div id="app">
+  <canvas id="c" role="img" aria-label="3D block model standing on the site plan"></canvas>
+  <div id="labels"></div>
+  <header id="head"><h1 id="pname"></h1><p id="tally"></p></header>
+  <a id="home" href="./" aria-label="Back to the project tools"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M3 9.2 10 3l7 6.2V17h-4.6v-4.8H7.6V17H3z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg><span>Home</span></a>
+  <button id="compass" type="button" aria-label="Turn the model north up">
+    <svg viewBox="-20 -20 40 40" aria-hidden="true"><g id="needle"><path class="n" d="M0,-15 L5,2 L0,-1 L-5,2 Z"/><text x="0" y="14">N</text></g></svg>
+  </button>
+  <p id="hint">Drag to turn, pinch to zoom, tap a unit</p>
+  <section id="card" hidden aria-live="polite">
+    <div id="nav" hidden><button type="button" id="back"></button><span id="nav-pos"></span><button type="button" id="prev" aria-label="Previous unit">‹</button><button type="button" id="next" aria-label="Next unit">›</button></div>
+    <p id="nav-sum" class="fine" hidden></p>
+    <h2><i id="card-sw"></i><span id="card-title"></span></h2>
+    <p class="sub" id="card-sub"></p>
+    <p class="ln" id="card-a"></p>
+    <p class="px" id="card-px"></p>
+    <p class="ln" id="card-b"></p>
+    <p class="ln" id="card-c"></p>
+    <div id="cta" hidden><a id="cta-a" target="_blank" rel="noopener">Request price analysis</a><a id="cta-b" class="ghost" target="_blank" rel="noopener">Book a showflat visit</a></div>
+    <section id="pa" hidden><h3>Price analysis for this unit</h3><ul id="pa-free"></ul><div id="pa-full"></div><div id="pa-lock"><p id="pa-lock-t"></p><a id="pa-open" target="_blank" rel="noopener">Request on WhatsApp</a></div><p class="fine" id="pa-fine"></p><button type="button" id="pa-relock" hidden>Hide the figures again</button></section>
+    <div id="unitbox" hidden>
+      <div id="modes" class="row" role="group" aria-label="What the floor plan shows" hidden><button class="chip" type="button" data-mode="now" aria-pressed="true">At a time</button><button class="chip" type="button" data-mode="day" aria-pressed="false">Whole day</button><button class="chip" type="button" data-mode="year" aria-pressed="false">Whole year</button></div>
+      <div id="timeslot2"></div>
+      <p id="heat-key" class="fine" hidden></p>
+      <div id="planbox"><canvas id="plan" role="img" aria-label="Floor plan of this unit with the sunlit floor area marked"></canvas></div>
+      <div id="sunbox">
+        <h3>Sun in the unit</h3>
+        <div id="timeslot"></div>
+        <p id="sun-now"></p>
+        <div id="sun-strip" role="group" aria-label="Hours of direct sun inside, by month"></div>
+        <div class="key"><span><i style="background:var(--am)"></i>Morning</span><span><i style="background:var(--pm)"></i>Afternoon</span><span>Full bar = 6 hours</span></div>
+        <p id="sun-day"></p>
+        <p id="sun-year"></p>
+      </div>
+    </div>
+    <div id="floorbox"><h3 id="floor-h"></h3><div class="floors" id="floors"></div></div>
+    <p class="fine" id="card-fine" hidden></p>
+    <button id="close" type="button" aria-label="Close">×</button>
+  </section>
+  <div id="dock">
+    <button type="button" id="dock-toggle" aria-expanded="true">Hide panel</button>
+    <div class="row" id="beds"><span>Show</span></div>
+    <div class="row" id="types"><span>Type</span></div>
+    <div class="row" id="views"><span>View</span></div>
+    <div class="row" id="months"><span>Sun</span></div>
+    <div class="row" id="timerow"><output id="t-out" for="time"></output><input type="range" id="time" min="390" max="1170" step="10" value="600" aria-label="Time of day"><button type="button" id="play">Play</button><em id="t-sun"></em></div>
+    <div class="row" id="xrow" hidden><span>Info</span></div>
+    <p id="note"></p>
+    <section id="results" hidden aria-live="polite"></section>
+    <div id="agent" hidden><p><b id="ag-name"></b><span id="ag-line"></span></p><a id="ag-wa" target="_blank" rel="noopener">WhatsApp</a></div>
+  </div>
+  <div id="xs" hidden><div class="sheet" role="dialog" aria-labelledby="xs-h"><h2 id="xs-h"></h2><div id="xs-body"></div><button id="xs-close" type="button">Close</button></div></div>
+  <div id="disc" hidden><div class="sheet" role="dialog" aria-labelledby="disc-h"><h2 id="disc-h">How this is worked out</h2><ul id="method"></ul><h2>Disclaimer</h2><p id="disc-text"></p><button id="disc-close" type="button">Close</button></div></div>
+  <div id="fail" hidden><p>This model needs WebGL. Try a current version of Safari or Chrome.</p></div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="/one-chuan-grove/data.js?v=d06e2e2d0f"></script>
+<script src="/engine/model.js?v=7868012ec6"></script>
+<script src="agent.js"></script>
+<script src="agent-ui.js"></script>
+</body>
+</html>
