@@ -5,6 +5,10 @@
 var P = PROJECT, $ = function(id){ return document.getElementById(id); };
 /* page style: 1 = Thomson Reserve / Amberwood layout, 2 = One Chuan Grove / Wynwood layout (set on <html data-ui>) */
 var UI2 = document.documentElement.getAttribute('data-ui') === '2', DOCKW = UI2 ? 'panel' : 'filters';
+/* size text, or nothing while the developer has not released sizes */
+function SZ(v, pre, post){ return v ? (pre || '') + v.toLocaleString() + ' sq ft' + (post || '') : ''; }
+/* stacks carry layout codes (One Chuan Grove, Wynwood): the unit card names the layout */
+var HASLAY = P.stacks.some(function(s){ return !!s.lay; });
 var PTS = ['north','north-north-east','north-east','east-north-east','east','east-south-east','south-east','south-south-east','south','south-south-west','south-west','west-south-west','west','west-north-west','north-west','north-north-west'];
 var MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 function ptWord(b){ return PTS[Math.round((((b % 360) + 360) % 360) / 22.5) % 16]; }
@@ -31,7 +35,7 @@ function money(k){ return '$' + (k * 1000).toLocaleString('en-SG'); }
 function short(k){ return '$' + (k / 1000).toFixed(2) + 'M'; }
 var nUnits = 0, nOpen = 0; P.stacks.forEach(function(s){ for(var f = s.lo; f <= s.hi; f++){ nUnits++; if(status(f, s.n) === 'open') nOpen++; } });
 $('pname').textContent = P.name;
-$('tally').textContent = Object.keys(blocks).length + ' blocks, ' + nUnits + ' units' + (P.prices ? ', ' + nOpen + ' available' : '');
+$('tally').textContent = P.tally ? P.tally : Object.keys(blocks).length + ' blocks, ' + nUnits + ' units' + (P.prices ? ', ' + nOpen + ' available' : '');
 $('note').appendChild(document.createTextNode(P.note + ' '));
 var dOpen = el('button', null, 'How this is worked out'); dOpen.type = 'button'; $('note').appendChild(dOpen);
 (P.method || []).forEach(function(t){ $('method').appendChild(el('li', null, t)); });
@@ -313,11 +317,11 @@ var F = P.storey, meshes = [], byN = {};
 function roofLabel(n){
   var cv = document.createElement('canvas'); cv.width = cv.height = 96; var g = cv.getContext('2d');
   g.font = '700 54px "Bricolage Grotesque",system-ui,sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
-  if(UI2){
+  if(UI2 && !P.roofInk){
     g.beginPath(); g.arc(48, 48, 43, 0, 2 * Math.PI); g.fillStyle = '#ffffff'; g.fill(); g.lineWidth = 3; g.strokeStyle = 'rgba(0,0,0,.55)'; g.stroke();
     g.font = '700 48px "Bricolage Grotesque",system-ui,sans-serif'; g.fillStyle = '#111111'; g.fillText(pad(n), 48, 51);
   } else {
-    if(P.roofInk){ g.lineWidth = 9; g.lineJoin = 'round'; g.strokeStyle = 'rgba(255,255,255,.9)'; g.strokeText(pad(n), 48, 52); }
+    if(P.roofInk || UI2){ g.lineWidth = 9; g.lineJoin = 'round'; g.strokeStyle = 'rgba(255,255,255,.9)'; g.strokeText(pad(n), 48, 52); }
     g.fillStyle = P.roofInk || 'rgba(255,255,255,.96)'; g.fillText(pad(n), 48, 52);
   }
   var t = new THREE.CanvasTexture(cv); t.anisotropy = 4; return t;
@@ -918,7 +922,7 @@ function pool(){
   if(!anyType()) return [];
   var out = [];
   P.stacks.forEach(function(s){
-    for(var f = s.lo; f <= s.hi; f++){ if(!state.types[TK(typeOf[tOf(s, f)])]) continue; var st = status(f, s.n); if(P.prices && state.open && st !== 'open') continue; out.push({n: s.n, f: f, b: +s.b, st: st, px: st === 'open' && SHOWPX ? PX[key(f, s.n)] : null}); }
+    for(var f = s.lo; f <= s.hi; f++){ if(!state.types[TK(typeOf[tOf(s, f)])]) continue; var st = status(f, s.n); if(P.prices && state.open && st !== 'open') continue; out.push({n: s.n, f: f, b: isNaN(+s.b) ? s.b : +s.b, st: st, px: st === 'open' && SHOWPX ? PX[key(f, s.n)] : null}); }
   });
   if(state.sort === 'price') out.sort(function(a, b){ return (a.px == null) - (b.px == null) || a.px - b.px || a.b - b.b || a.n - b.n || a.f - b.f; });
   else out.sort(function(a, b){ return a.b - b.b || a.n - b.n || b.f - a.f; });
@@ -948,7 +952,7 @@ function showResults(){
   groups.forEach(function(gp){
     var T = typeOf[tOf(byN[gp.n].s, gp.units[0].f)], open = state.openStack === gp.n, lo = null; gp.units.forEach(function(u){ if(u.px != null && (lo == null || u.px < lo)) lo = u.px; });
     var hb = el('button', 'grp'); hb.type = 'button'; hb.setAttribute('aria-expanded', String(open));
-    var sp = el('span', null, 'Blk ' + gp.b + ' · Stack ' + pad(gp.n)); sp.appendChild(el('small', null, T.id + ' · ' + (byN[gp.n].s.sf || T.sqft).toLocaleString() + ' sq ft' + (byN[gp.n].s.lay ? ' · Type ' + byN[gp.n].s.lay : ''))); hb.appendChild(sp);
+    var sp = el('span', null, 'Blk ' + gp.b + ' · Stack ' + pad(gp.n)); sp.appendChild(el('small', null, T.id + SZ(byN[gp.n].s.sf || T.sqft, ' · ') + (byN[gp.n].s.lay ? ' · Type ' + byN[gp.n].s.lay : ''))); hb.appendChild(sp);
     hb.appendChild(el('em', null, gp.units.length + (gp.units.length === 1 ? ' unit' : ' units') + (lo != null ? ' · from ' + short(lo) : '')));
     hb.addEventListener('click', function(){ state.openStack = open ? null : gp.n; showResults(); layout(); }); box.appendChild(hb);
     if(open){ var g = el('div', 'floors'); gp.units.forEach(function(u){ g.appendChild(unitBtn(u)); }); box.appendChild(g); }
@@ -981,8 +985,8 @@ function showCard(){
     $('card-sw').style.background = cssCol(T.color);
     $('card-title').textContent = f ? '#' + pad(f) + '-' + pad(s.n) + ', Blk ' + s.b : 'Stack ' + pad(s.n);
     $('card-sub').textContent = f ? '' : (P.noAddr ? 'Blk ' + s.b + ', ' + P.street : 'Blk ' + s.b + ', ' + s.b + ' ' + P.street); $('card-sub').hidden = !!f;
-    $('card-a').textContent = UI2 ? T.name + ', ' + (s.sf || T.sqft).toLocaleString() + ' sq ft' + (f && s.lay ? ', Type ' + ((s.lf && s.lf[f]) || s.lay) : '')
-      : T.name + ', ' + T.id + (f === 1 && P.groundPES ? '(p)' : '') + ', ' + T.sqft.toLocaleString() + ' sq ft';
+    $('card-a').textContent = HASLAY ? T.name + SZ(s.sf || T.sqft, ', ') + (f && s.lay ? ', Type ' + ((s.lf && s.lf[f]) || s.lay) : '')
+      : T.name + (T.name === T.id ? '' : ', ' + T.id) + (f === 1 && P.groundPES ? '(p)' : '') + SZ(T.sqft, ', ');
     if(f && P.prices){
       var st = status(f, s.n), px = $('card-px'); px.hidden = false; px.className = 'px' + (st === 'sold' ? ' sold' : ''); px.textContent = '';
       if(st === 'open' && !SHOWPX) px.appendChild(document.createTextNode('Available'));
@@ -1020,7 +1024,7 @@ function showCard(){
   if(AG){
     var cu = state.sel != null && state.unit ? byN[state.sel] : null; $('cta').hidden = !cu; $('agent').hidden = false; if(!cu) $('pa').hidden = true;
     if(cu){
-      var un = '#' + pad(state.unit) + '-' + pad(cu.s.n), what = P.name + ' ' + un + ' (' + cu.T.name + ', ' + (cu.s.sf || cu.T.sqft).toLocaleString() + ' sq ft)', hi = 'Hi ' + AG.name.split(' ')[0] + ', ';
+      var un = '#' + pad(state.unit) + '-' + pad(cu.s.n), what = P.name + ' ' + un + ' (' + cu.T.name + SZ(cu.s.sf || cu.T.sqft, ', ') + ')', hi = 'Hi ' + AG.name.split(' ')[0] + ', ';
       $('cta-a').href = waLink(hi + 'I am looking at ' + what + '. Could you send me the price analysis?');
       showPA(cu, state.unit);
       $('cta-b').href = waLink(hi + 'I would like to book a showflat visit for ' + P.name + '. I am looking at ' + un + '.');
@@ -1078,7 +1082,7 @@ if(P.typeGroups) P.typeGroups.forEach(function(name, i){
 });
 else P.types.forEach(function(T){
   if(P.openOnly && !openType[T.id]) return;
-  chip('types', '<i style="background:' + cssCol(T.color) + '"></i>' + T.id + ' <small>' + T.sqft.toLocaleString() + ' sq ft · ' + (P.openOnly ? openType[T.id] : typeCount[T.id]) + '</small>', {type: T.id}, function(){ pickType(T.id); });
+  chip('types', '<i style="background:' + cssCol(T.color) + '"></i>' + T.id + ' <small>' + SZ(T.sqft, '', ' · ') + (P.openOnly ? openType[T.id] : typeCount[T.id]) + '</small>', {type: T.id}, function(){ pickType(T.id); });
 });
 MON.forEach(function(m, i){ chip('months', m, {m: i + 1}, function(){ state.month = i + 1; setSun(); if(state.unit) showSun(); }); });
 $('time').addEventListener('input', function(){ stop(); state.min = +this.value; setSun(); });
