@@ -1027,7 +1027,7 @@ function showCard(){
       var un = '#' + pad(state.unit) + '-' + pad(cu.s.n), what = P.name + ' ' + un + ' (' + cu.T.name + SZ(cu.s.sf || cu.T.sqft, ', ') + ')', hi = 'Hi ' + AG.name.split(' ')[0] + ', ';
       $('cta-a').href = waLink(hi + 'I am looking at ' + what + '. Could you send me the price analysis?');
       showPA(cu, state.unit);
-      $('cta-b').href = waLink(hi + 'I would like to book a showflat visit for ' + P.name + '. I am looking at ' + un + '.');
+      $('cta-b').href = waLink(hi + 'I would like to book an appointment for ' + P.name + '. I am looking at ' + un + '.');
     }
   }
   if(anyType() && state.sel != null && state.unit) $('floorbox').hidden = true;      /* the list does this job while a filter is on */

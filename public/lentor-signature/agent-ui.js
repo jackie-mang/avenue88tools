@@ -19,7 +19,7 @@
     analysis: 'Hi ' + first + ', please send me the ' + PROJECT + ' price list when it is released, with your analysis.',
     stack: function(n, type){ return 'Hi ' + first + ', I\'m interested in ' + PROJECT + ' stack ' + n + (type ? ' (' + type + ')' : '') + '. Please send me its details and pricing when released.'; },
     unit: function(u, type){ return 'Hi ' + first + ', I\'m interested in ' + PROJECT + ' ' + u + (type ? ' (' + type + ')' : '') + '. Please send me its details and pricing when released.'; },
-    visit: 'Hi ' + first + ', I\'d like to visit the ' + PROJECT + ' showflat when it opens. Please book me in.'
+    visit: 'Hi ' + first + ', I\'d like to book an appointment to go through ' + PROJECT + ' with you.'
   };
   window.AgentUI = {wa: wa, first: first, phone: phone, id: ID, msg: MSG, agent: A};
 
@@ -118,4 +118,33 @@
     if(page === 'sun') sun();
   }
   if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run); else run();
+})();
+
+/* ---------- Book an appointment: one button in the stack or unit card, one floating ---------- */
+(function(){
+  'use strict';
+  if(document.documentElement.getAttribute('data-agent-page') !== 'model' || !window.AgentUI) return;
+  var U = window.AgentUI, app = document.getElementById('app'), card = document.getElementById('card'); if(!app || !card) return;
+  var title = document.getElementById('card-title'), a = document.getElementById('card-a'), c = document.getElementById('card-c');
+  var st = document.createElement('style');
+  st.textContent = '.ag-book{display:flex;align-items:center;justify-content:center;min-height:44px;margin:10px 0 4px;padding:0 16px;border-radius:999px;background:#128c4a;color:#fff;font-size:15px;font-weight:700;text-decoration:none}' +
+    '.ag-book:focus-visible,.ag-bookpill:focus-visible{outline:3px solid var(--accent);outline-offset:2px}' +
+    '.ag-bookpill{position:absolute;right:calc(12px + env(safe-area-inset-right,0px));top:112px;z-index:5;display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border-radius:999px;background:#128c4a;color:#fff;font-size:15px;font-weight:700;text-decoration:none;white-space:nowrap;box-shadow:0 2px 10px rgba(0,0,0,.22)}' +
+    '@media (min-width:760px){.ag-bookpill{left:16px;right:auto;top:auto;bottom:66px}}' +
+    '#app.film .ag-bookpill{display:none}';
+  document.head.appendChild(st);
+  function mk(cls){ var e = document.createElement('a'); e.className = cls; e.target = '_blank'; e.rel = 'noopener'; e.textContent = 'Book an appointment'; return e; }
+  var inCard = mk('ag-book'), pill = mk('ag-bookpill'); app.appendChild(pill);
+  if(c && c.parentNode) c.parentNode.insertBefore(inCard, c.nextSibling);
+  function msg(){
+    var t = !card.hidden ? (title.textContent || '') : '', hi = 'Hi ' + U.first + ', I\'d like to book an appointment to go through Lentor Signature with you.';
+    var u = t.match(/^#\d+-\d+/), s = t.match(/^Stack (\d+)/);
+    if(u) return hi + ' I\'m looking at ' + u[0] + ' (' + (a.textContent || '') + ').';
+    if(s) return hi + ' I\'m looking at stack ' + s[1] + '.';
+    return hi;
+  }
+  var last = null;
+  function sync(){ var h = U.wa(msg()); if(h !== last){ last = h; inCard.href = h; pill.href = h; } var hide = !card.hidden; if(pill.hidden !== hide) pill.hidden = hide; }
+  sync();
+  if(window.MutationObserver) new MutationObserver(sync).observe(card, {attributes: true, childList: true, subtree: true, characterData: true});
 })();

@@ -91,6 +91,7 @@ export default function LandingPage() {
           <p className="fade-d2" style={{fontSize:"clamp(16px,2.5vw,19px)",color:"rgba(255,255,255,0.85)",lineHeight:1.6,maxWidth:540,marginBottom:32}}>Free tools built by agents who do this every day. Check your timeline, estimate your valuation, and understand your proceeds — before you commit.</p>
           <div className="fade-d3" style={{display:"flex",gap:12,flexWrap:"wrap"}}>
             <a href="#tools" style={{display:"inline-block",padding:"14px 28px",background:"#fff",color:C.blue,borderRadius:10,fontWeight:600,fontSize:15,textDecoration:"none"}}>Explore Tools ↓</a>
+            <a href="/new-launches/" style={{display:"inline-block",padding:"14px 28px",background:"rgba(255,255,255,0.15)",color:"#fff",borderRadius:10,fontWeight:600,fontSize:15,textDecoration:"none",border:"1px solid rgba(255,255,255,0.3)"}}>New Launches →</a>
             <a href="#contact" style={{display:"inline-block",padding:"14px 28px",background:"rgba(255,255,255,0.15)",color:"#fff",borderRadius:10,fontWeight:600,fontSize:15,textDecoration:"none",border:"1.5px solid rgba(255,255,255,0.3)"}}>Talk to Us</a>
           </div>
         </div>

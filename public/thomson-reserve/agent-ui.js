@@ -18,7 +18,7 @@
     analysis: 'Hi ' + first + ', please send me a price analysis for ' + PROJECT + '.',
     stack: function(n, type){ return 'Hi ' + first + ', please send me a price analysis for ' + PROJECT + ' stack ' + n + (type ? ' (' + type + ')' : '') + '.'; },
     unit: function(u, type){ return 'Hi ' + first + ', I\'m looking at ' + PROJECT + ' ' + u + (type ? ' (' + type + ')' : '') + '. Is it still available, and what is today\'s price?'; },
-    visit: 'Hi ' + first + ', I\'d like to visit the ' + PROJECT + ' showflat. When can you take me?'
+    visit: 'Hi ' + first + ', I\'d like to book an appointment for the ' + PROJECT + ' showflat.'
   };
   window.AgentUI = {wa: wa, first: first, phone: phone, id: ID, msg: MSG, agent: A};
 
